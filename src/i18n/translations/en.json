@@ -1,0 +1,40 @@
+{
+  "app": {
+    "title": "V-CODE",
+    "subtitle": "The Alternative Human Operating System"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "support": "Support",
+    "policy": "Policy"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "calendar": {
+    "title": "Positional Calendar",
+    "subtitle": "Lunar-synced 20-day sequence",
+    "alignmentWindows": "Alignment Windows",
+    "optimizationHours": "Optimization Hours/Year",
+    "alignmentGap": "Optimization Gap",
+    "lunarPhase": "Lunar Phase"
+  },
+  "support": {
+    "title": "Support & Knowledge Base",
+    "subtitle": "Chronobiology references and ticketing",
+    "ticketCta": "Open Support Ticket",
+    "ticketHint": "Share your timezone, AH range, and current challenge for faster triage."
+  },
+  "policy": {
+    "title": "Privacy Policy & Terms",
+    "subtitle": "Biometric sync data handling",
+    "localProcessing": "Sensitive biometric synchronization data is processed locally in the browser by default."
+  },
+  "pricing": {
+    "title": "V-CODE Assistant Tiers",
+    "core": "Core (Free)",
+    "pro": "Pro (Performance)",
+    "elite": "Elite (Human AI)",
+    "tagline": "Own your reclaimed 4.35 weeks."
+  }
+}

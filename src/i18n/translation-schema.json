@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "V-CODE Translation Schema",
+  "type": "object",
+  "required": ["app", "nav", "language", "calendar", "support", "policy", "pricing"],
+  "properties": {
+    "app": {
+      "type": "object",
+      "required": ["title", "subtitle"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" }
+      }
+    },
+    "nav": {
+      "type": "object",
+      "required": ["dashboard", "support", "policy"],
+      "properties": {
+        "dashboard": { "type": "string" },
+        "support": { "type": "string" },
+        "policy": { "type": "string" }
+      }
+    },
+    "language": {
+      "type": "object",
+      "required": ["label"],
+      "properties": {
+        "label": { "type": "string" }
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "required": ["title", "subtitle", "alignmentWindows", "optimizationHours", "alignmentGap", "lunarPhase"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "alignmentWindows": { "type": "string" },
+        "optimizationHours": { "type": "string" },
+        "alignmentGap": { "type": "string" },
+        "lunarPhase": { "type": "string" }
+      }
+    },
+    "support": {
+      "type": "object",
+      "required": ["title", "subtitle", "ticketCta", "ticketHint"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "ticketCta": { "type": "string" },
+        "ticketHint": { "type": "string" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["title", "subtitle", "localProcessing"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "localProcessing": { "type": "string" }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "required": ["title", "core", "pro", "elite", "tagline"],
+      "properties": {
+        "title": { "type": "string" },
+        "core": { "type": "string" },
+        "pro": { "type": "string" },
+        "elite": { "type": "string" },
+        "tagline": { "type": "string" }
+      }
+    }
+  }
+}

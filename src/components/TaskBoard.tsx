@@ -8,6 +8,8 @@ interface TaskBoardProps {
   toggleTask: (id: string) => void
   deleteTask: (id: string) => void
   theme: ThemeTokens
+  /** Whether the cardiac warning zone is active (AH 0-7) */
+  cardiacWarning?: boolean
 }
 
 const PILLARS: {
@@ -48,7 +50,7 @@ const PILLARS: {
   },
 ]
 
-export function TaskBoard({ getByPillar, addTask, toggleTask, deleteTask, theme }: TaskBoardProps) {
+export function TaskBoard({ getByPillar, addTask, toggleTask, deleteTask, theme, cardiacWarning }: TaskBoardProps) {
   return (
     <div className="flex flex-col gap-3 h-full overflow-hidden">
       <h2 className="text-xs font-bold tracking-widest uppercase opacity-70 px-1" style={{ color: theme.text }}>
@@ -64,6 +66,7 @@ export function TaskBoard({ getByPillar, addTask, toggleTask, deleteTask, theme 
             toggleTask={toggleTask}
             deleteTask={deleteTask}
             theme={theme}
+            cardiacWarning={cardiacWarning && pillar.key === 'business'}
           />
         ))}
       </div>
@@ -78,6 +81,7 @@ function PillarColumn({
   toggleTask,
   deleteTask,
   theme,
+  cardiacWarning,
 }: {
   pillar: (typeof PILLARS)[number]
   tasks: Task[]
@@ -85,17 +89,35 @@ function PillarColumn({
   toggleTask: (id: string) => void
   deleteTask: (id: string) => void
   theme: ThemeTokens
+  cardiacWarning?: boolean
 }) {
   const [newTitle, setNewTitle] = useState('')
   const [newAM, setNewAM] = useState(15)
   const [adding, setAdding] = useState(false)
+  const [strainWarningDismissed, setStrainWarningDismissed] = useState(false)
+
+  const STRESS_KEYWORDS = ['urgent', 'deadline', 'asap', 'emergency', 'critical', 'rush', 'pressure', 'overtime', 'crunch']
 
   const handleAdd = () => {
     if (!newTitle.trim()) return
+    // Cardiac warning: check for high-stress tasks in Business pillar during AH 0-7
+    if (cardiacWarning && !strainWarningDismissed) {
+      const lower = newTitle.toLowerCase()
+      const isHighStress = STRESS_KEYWORDS.some((kw) => lower.includes(kw)) || newAM >= 30
+      if (isHighStress) {
+        setStrainWarningDismissed(false)
+        // Show warning but still allow adding after acknowledgment
+        const proceed = confirm(
+          '⚠️ Heart Strain Warning\n\nYou are adding a high-stress task during the Cardiac Risk Zone (AH 0-7).\n\nElevated physiological stress on the heart is documented during these hours. Consider deferring high-intensity work.\n\nProceed anyway?'
+        )
+        if (!proceed) return
+      }
+    }
     addTask(newTitle.trim(), pillar.key, newAM)
     setNewTitle('')
     setNewAM(15)
     setAdding(false)
+    setStrainWarningDismissed(false)
   }
 
   return (
@@ -118,6 +140,20 @@ function PillarColumn({
           </div>
         </div>
       </div>
+
+      {/* Cardiac Rest Constraint Warning */}
+      {cardiacWarning && (
+        <div
+          className="text-xs p-2 rounded-lg mb-1"
+          style={{
+            backgroundColor: 'rgba(239,68,68,0.12)',
+            color: '#fca5a5',
+            border: '1px solid rgba(239,68,68,0.25)',
+          }}
+        >
+          ⚠️ <strong>Rest Constraint Active</strong> — Cardiac Risk Zone (AH 0-7). High-stress tasks will trigger a Heart Strain Warning.
+        </div>
+      )}
 
       {/* Tasks */}
       <div className="flex flex-col gap-2 flex-1 overflow-y-auto">

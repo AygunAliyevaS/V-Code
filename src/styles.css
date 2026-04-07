@@ -42,6 +42,51 @@ code {
   animation: vcodeGlow 1.728s ease-in-out infinite;
 }
 
+/* Bio-Sync heartbeat glow — intensity controlled via CSS custom property */
+@keyframes bioSyncPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 calc(var(--glow-intensity, 6) * 0.8px) var(--glow-color, #c084fc));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 calc(var(--glow-intensity, 6) * 1.4px) var(--glow-color, #c084fc))
+            drop-shadow(0 0 calc(var(--glow-intensity, 6) * 1.8px) var(--glow-color, #c084fc));
+    transform: scale(1.02);
+  }
+}
+
+.bio-sync-pulse {
+  animation: bioSyncPulse var(--pulse-duration, 864ms) ease-in-out infinite;
+}
+
+/* Hormonal atmosphere breathing — maps to melatonin/cortisol curves */
+@keyframes hormonalBreathe {
+  0%, 100% {
+    box-shadow: inset 0 0 0 9999px rgba(255, 255, 255, var(--breathe-min-alpha, 0.01));
+  }
+  50% {
+    box-shadow: inset 0 0 0 9999px rgba(255, 255, 255, var(--breathe-max-alpha, 0.04));
+  }
+}
+
+.hormonal-breathe {
+  animation: hormonalBreathe var(--breathe-duration, 4s) ease-in-out infinite;
+}
+
+/* Cardiac warning pulse for Rest Constraint UI */
+@keyframes cardiacPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 6px 2px rgba(239, 68, 68, 0.12);
+  }
+}
+
+.cardiac-pulse {
+  animation: cardiacPulse 2s ease-in-out infinite;
+}
+
 /* Scrollbar styling for dark UI */
 ::-webkit-scrollbar {
   width: 4px;

@@ -1,0 +1,40 @@
+{
+  "app": {
+    "title": "V-CODE",
+    "subtitle": "替代型人类操作系统"
+  },
+  "nav": {
+    "dashboard": "仪表盘",
+    "support": "支持",
+    "policy": "政策"
+  },
+  "language": {
+    "label": "语言"
+  },
+  "calendar": {
+    "title": "位置日历",
+    "subtitle": "与月相同步的20天序列",
+    "alignmentWindows": "对齐窗口",
+    "optimizationHours": "年度优化小时",
+    "alignmentGap": "优化间隙",
+    "lunarPhase": "月相"
+  },
+  "support": {
+    "title": "支持与知识库",
+    "subtitle": "时间生物学资料与工单",
+    "ticketCta": "提交支持工单",
+    "ticketHint": "请提供时区、AH区间和当前问题，以便更快处理。"
+  },
+  "policy": {
+    "title": "隐私政策与条款",
+    "subtitle": "生物同步数据处理",
+    "localProcessing": "敏感的生物同步数据默认在浏览器本地处理。"
+  },
+  "pricing": {
+    "title": "V-CODE Assistant 套餐",
+    "core": "Core（免费）",
+    "pro": "Pro（性能）",
+    "elite": "Elite（Human AI）",
+    "tagline": "掌控每年回收的4.35周。"
+  }
+}
