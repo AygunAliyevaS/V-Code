@@ -104,23 +104,27 @@ function getThemeTokens(zone: Zone): ThemeTokens {
   }
 }
 
-function computeVTime() {
+function computeVTime(ahScale = 1, phaseOffsetAH = 0) {
   const now = new Date()
   const realSeconds =
     now.getHours() * 3600 +
     now.getMinutes() * 60 +
     now.getSeconds() +
     now.getMilliseconds() / 1000
-  const totalAltSeconds = realSeconds / 0.864
-  const altHour = Math.floor(totalAltSeconds / 5000) % 20
+  const totalAltSeconds = realSeconds / (0.864 * ahScale)
+  const baseAltHour = Math.floor(totalAltSeconds / 5000) % 20
+  const altHour = ((baseAltHour + phaseOffsetAH) % 20 + 20) % 20
   const altMinute = Math.floor((totalAltSeconds % 5000) / 100)
   const altSecond = Math.floor(totalAltSeconds % 100)
   return { altHour, altMinute, altSecond, realTime: now }
 }
 
-export function useVClock() {
+export function useVClock(params?: { ahScale?: number; phaseOffsetAH?: number }) {
+  const ahScale = params?.ahScale ?? 1
+  const phaseOffsetAH = params?.phaseOffsetAH ?? 0
+
   const [state, setState] = useState(() => {
-    const { altHour, altMinute, altSecond, realTime } = computeVTime()
+    const { altHour, altMinute, altSecond, realTime } = computeVTime(ahScale, phaseOffsetAH)
     const zone = getZone(altHour)
     return {
       altHour,
@@ -134,7 +138,7 @@ export function useVClock() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const { altHour, altMinute, altSecond, realTime } = computeVTime()
+      const { altHour, altMinute, altSecond, realTime } = computeVTime(ahScale, phaseOffsetAH)
       const zone = getZone(altHour)
       setState({
         altHour,
@@ -146,7 +150,7 @@ export function useVClock() {
       })
     }, 864)
     return () => clearInterval(interval)
-  }, [])
+  }, [ahScale, phaseOffsetAH])
 
   return state
 }

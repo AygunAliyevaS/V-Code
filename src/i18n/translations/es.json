@@ -1,0 +1,40 @@
+{
+  "app": {
+    "title": "V-CODE",
+    "subtitle": "El sistema operativo humano alternativo"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "support": "Soporte",
+    "policy": "Política"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "calendar": {
+    "title": "Calendario Posicional",
+    "subtitle": "Secuencia de 20 días sincronizada con la luna",
+    "alignmentWindows": "Ventanas de Alineación",
+    "optimizationHours": "Horas de Optimización/Año",
+    "alignmentGap": "Brecha de Optimización",
+    "lunarPhase": "Fase Lunar"
+  },
+  "support": {
+    "title": "Soporte y Base de Conocimiento",
+    "subtitle": "Referencias de cronobiología y tickets",
+    "ticketCta": "Abrir ticket de soporte",
+    "ticketHint": "Comparte zona horaria, rango AH y reto actual para acelerar la atención."
+  },
+  "policy": {
+    "title": "Política de Privacidad y Términos",
+    "subtitle": "Gestión de datos de sincronización biométrica",
+    "localProcessing": "Los datos biométricos sensibles se procesan localmente en el navegador por defecto."
+  },
+  "pricing": {
+    "title": "Planes de V-CODE Assistant",
+    "core": "Core (Gratis)",
+    "pro": "Pro (Rendimiento)",
+    "elite": "Elite (IA Humana)",
+    "tagline": "Recupera tus 4.35 semanas al año."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "app": {
+    "title": "V-CODE",
+    "subtitle": "Alternatif İnsan İşletim Sistemi"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "support": "Destek",
+    "policy": "Politika"
+  },
+  "language": {
+    "label": "Dil"
+  },
+  "calendar": {
+    "title": "Konumsal Takvim",
+    "subtitle": "Ay ile senkron 20 günlük dizi",
+    "alignmentWindows": "Hizalanma Pencereleri",
+    "optimizationHours": "Yıllık Optimizasyon Saati",
+    "alignmentGap": "Optimizasyon Boşluğu",
+    "lunarPhase": "Ay Evresi"
+  },
+  "support": {
+    "title": "Destek ve Bilgi Bankası",
+    "subtitle": "Kronobiyoloji referansları ve destek talepleri",
+    "ticketCta": "Destek Talebi Aç",
+    "ticketHint": "Daha hızlı çözüm için saat diliminizi, AH aralığını ve sorunu paylaşın."
+  },
+  "policy": {
+    "title": "Gizlilik Politikası ve Koşullar",
+    "subtitle": "Biyometrik senkron veri yönetimi",
+    "localProcessing": "Hassas biyometrik senkronizasyon verileri varsayılan olarak tarayıcıda yerel olarak işlenir."
+  },
+  "pricing": {
+    "title": "V-CODE Assistant Paketleri",
+    "core": "Core (Ücretsiz)",
+    "pro": "Pro (Performans)",
+    "elite": "Elite (İnsan YZ)",
+    "tagline": "Geri kazanılan 4,35 haftayı sahiplenin."
+  }
+}

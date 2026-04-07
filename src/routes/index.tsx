@@ -2,25 +2,49 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
 import { useVClock } from '@/hooks/useVClock'
 import { useBiorhythm } from '@/hooks/useBiorhythm'
+import { useBioSync } from '@/hooks/useBioSync'
 import { useTaskPillars } from '@/hooks/useTaskPillars'
 import { useTimeWin } from '@/hooks/useTimeWin'
 import { usePhilosophicalPrompt } from '@/hooks/usePhilosophicalPrompt'
+import { useAthleticBurn } from '@/hooks/useMedicalAthletic'
+import { usePositionalCalendar } from '@/hooks/usePositionalCalendar'
+import { useTranslation } from '@/hooks/useTranslation'
+import { useVCodeCustomizer } from '@/hooks/useVCodeCustomizer'
+import { usePersonalDataIntegration } from '@/hooks/usePersonalDataIntegration'
 import { TopBar } from '@/components/TopBar'
 import { BiorhythmPanel } from '@/components/BiorhythmPanel'
+import { BioSyncPanel } from '@/components/BioSyncPanel'
 import { TaskBoard } from '@/components/TaskBoard'
 import { TimeWinPanel } from '@/components/TimeWinPanel'
 import { PhilosophicalOverlay } from '@/components/PhilosophicalOverlay'
+import { MedicalDosagePanel, AthleticBurnPanel } from '@/components/MedicalAthleticPanels'
+import { PositionalCalendar } from '@/components/PositionalCalendar'
+import { PersonalizationPanel } from '@/components/PersonalizationPanel'
 
 export const Route = createFileRoute('/')({
   component: VCodeDashboard,
 })
 
 function VCodeDashboard() {
-  const clock = useVClock()
+  const { locale, setLocale, t } = useTranslation()
+  const customizer = useVCodeCustomizer()
+  const personalData = usePersonalDataIntegration()
+
+  const clock = useVClock({
+    ahScale: customizer.ahScale,
+    phaseOffsetAH: personalData.overrideEnabled ? personalData.circadianOffsetAH : 0,
+  })
   const biorhythm = useBiorhythm(clock.altHour)
+  const bioSync = useBioSync(clock.altHour, {
+    enabled: personalData.overrideEnabled,
+    restingBPM: personalData.derivedBPM,
+    hrvMs: personalData.derivedHRV,
+  })
   const tasks = useTaskPillars()
   const timeWin = useTimeWin()
   const philosophical = usePhilosophicalPrompt()
+  const athleticBurn = useAthleticBurn(clock.altHour)
+  const calendar = usePositionalCalendar()
   const [pulse, setPulse] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -28,16 +52,33 @@ function VCodeDashboard() {
     setMounted(true)
   }, [])
 
-  // Pulse every 864ms in sync with alt second
+  // Pulse every 864ms in sync with alt second (or Bio-Sync interval)
   useEffect(() => {
-    const interval = setInterval(() => {
+    const interval = bioSync.liveSyncEnabled ? bioSync.pulseIntervalMs : 864
+    const timer = setInterval(() => {
       setPulse(true)
       setTimeout(() => setPulse(false), 200)
-    }, 864)
-    return () => clearInterval(interval)
-  }, [])
+      // Also tick the athletic burn tracker
+      athleticBurn.tick()
+    }, interval)
+    return () => clearInterval(timer)
+  }, [bioSync.liveSyncEnabled, bioSync.pulseIntervalMs])
 
   const { themeTokens: theme } = clock
+
+  // Cardiac warning active during AH 0-7
+  const isCardiacWarning = clock.altHour >= 0 && clock.altHour < 7
+
+  // Hormonal atmosphere: compute breathing CSS variables from melatonin/cortisol
+  const breatheDuration = biorhythm.uiMode === 'rest'
+    ? 6  // Slow breathing during rest
+    : biorhythm.uiMode === 'mellow'
+      ? 5  // Moderate during mellow
+      : biorhythm.uiMode === 'sharp'
+        ? 3  // Quick during sharp
+        : 4  // Normal
+  const breatheMinAlpha = biorhythm.uiMode === 'sharp' ? 0.008 : 0.015
+  const breatheMaxAlpha = biorhythm.uiMode === 'sharp' ? 0.02 : 0.04
 
   // Apply mellow mode animation adjustments
   const animationStyle =
@@ -49,12 +90,17 @@ function VCodeDashboard() {
 
   return (
     <div
-      className="flex flex-col"
+      className="flex flex-col hormonal-breathe"
       style={{
         height: '100dvh',
         backgroundColor: theme.bg,
         color: theme.text,
         transition: 'background-color 1s ease, color 1s ease',
+        ...({
+          '--breathe-duration': `${breatheDuration}s`,
+          '--breathe-min-alpha': String(breatheMinAlpha),
+          '--breathe-max-alpha': String(breatheMaxAlpha),
+        } as Record<string, string>),
         ...animationStyle,
       }}
     >
@@ -66,35 +112,139 @@ function VCodeDashboard() {
         realTime={clock.realTime}
         theme={theme}
         pulse={pulse}
+        bioSyncEnabled={bioSync.liveSyncEnabled}
+        currentBPM={bioSync.currentBPM}
+        glowIntensity={bioSync.glowIntensity}
+        pulseIntervalMs={bioSync.pulseIntervalMs}
+        appTitle={t.app.title}
+        appSubtitle={t.app.subtitle}
+        navLabels={t.nav}
+        locale={locale}
+        setLocale={setLocale}
+        languageLabel={t.language.label}
       />
 
       {/* Main Content */}
       <div className="flex flex-1 min-h-0">
-        {/* Left Sidebar — Biorhythm Panel */}
+        {/* Left Sidebar — Biorhythm + Bio-Sync + Medical/Athletic */}
         <div
           className="w-72 flex-shrink-0 border-r overflow-y-auto hidden lg:block"
           style={{ borderColor: theme.border }}
         >
-          <BiorhythmPanel
-            altHour={clock.altHour}
-            biorhythm={biorhythm}
-            theme={theme}
-          />
+          <div className="flex flex-col gap-4 p-4">
+            {/* Bio-Sync Module */}
+            <BioSyncPanel
+              chronotype={bioSync.chronotype}
+              shiftDescription={bioSync.shiftDescription}
+              cycleOffsetAH={bioSync.cycleOffsetAH}
+              liveSyncEnabled={bioSync.liveSyncEnabled}
+              currentBPM={bioSync.currentBPM}
+              currentHRV={bioSync.currentHRV}
+              glowIntensity={bioSync.glowIntensity}
+              pulseIntervalMs={bioSync.pulseIntervalMs}
+              adjustedAltHour={bioSync.adjustedAltHour}
+              setChronotype={bioSync.setChronotype}
+              toggleLiveSync={bioSync.toggleLiveSync}
+              theme={theme}
+            />
+
+            {/* Biorhythm Panel (existing hormone charts) */}
+            <BiorhythmPanel
+              altHour={clock.altHour}
+              biorhythm={biorhythm}
+              theme={theme}
+            />
+
+            {/* Medical Dosage Engine */}
+            <MedicalDosagePanel theme={theme} />
+
+            {/* Athletic Burn Tracker */}
+            <AthleticBurnPanel
+              inPeakWindow={athleticBurn.inPeakWindow}
+              caloriesBurned={athleticBurn.caloriesBurned}
+              burnRatePerAM={athleticBurn.burnRatePerAM}
+              intensity={athleticBurn.intensity}
+              peakProgress={athleticBurn.peakProgress}
+              remainingAM={athleticBurn.remainingAM}
+              isTracking={athleticBurn.isTracking}
+              setIntensity={athleticBurn.setIntensity}
+              startTracking={athleticBurn.startTracking}
+              stopTracking={athleticBurn.stopTracking}
+              theme={theme}
+            />
+
+            <PersonalizationPanel
+              ahScale={customizer.ahScale}
+              setAhScale={customizer.setAhScale}
+              resetScale={customizer.resetScale}
+              altHourDurationMinutes={customizer.altHourDurationMinutes}
+              altSecondDurationSec={customizer.altSecondDurationSec}
+              decimalRatio={customizer.decimalRatio}
+              dataset={personalData.dataset}
+              overrideEnabled={personalData.overrideEnabled}
+              setOverrideEnabled={personalData.setOverrideEnabled}
+              importError={personalData.importError}
+              importFromJson={personalData.importFromJson}
+              clearData={personalData.clearData}
+              sleepAverageHours={personalData.sleepAverageHours}
+              activityAverageMinutes={personalData.activityAverageMinutes}
+              circadianOffsetAH={personalData.circadianOffsetAH}
+              theme={theme}
+            />
+          </div>
         </div>
 
-        {/* Center — Task Board */}
-        <div className="flex-1 min-w-0 p-4 overflow-hidden">
+        {/* Center — Task Board + Positional Calendar */}
+        <div className="flex-1 min-w-0 p-4 overflow-y-auto">
           {/* Mode banner */}
           {biorhythm.uiMode !== 'normal' && (
             <ModeBanner uiMode={biorhythm.uiMode} theme={theme} />
           )}
+
+          {/* Cardiac Warning Banner */}
+          {isCardiacWarning && (
+            <div
+              className="rounded-lg px-3 py-2 mb-3 flex items-center gap-2 cardiac-pulse"
+              style={{
+                backgroundColor: 'rgba(239,68,68,0.1)',
+                border: '1px solid rgba(239,68,68,0.3)',
+              }}
+            >
+              <span className="text-sm font-semibold" style={{ color: '#fca5a5' }}>
+                ⚠️ Cardiac Risk Zone Active
+              </span>
+              <span className="text-xs opacity-60" style={{ color: theme.text }}>
+                · AH 0-7: Rest Constraint applied to Business/Career pillar
+              </span>
+            </div>
+          )}
+
           <TaskBoard
             getByPillar={tasks.getByPillar}
             addTask={tasks.addTask}
             toggleTask={tasks.toggleTask}
             deleteTask={tasks.deleteTask}
             theme={theme}
+            cardiacWarning={isCardiacWarning}
           />
+
+          {/* Positional Calendar below tasks */}
+          <div className="mt-4">
+            <PositionalCalendar
+              year={calendar.year}
+              displayGroup={calendar.displayGroup}
+              days={calendar.days}
+              totalDays={calendar.totalDays}
+              alignmentWindowCount={calendar.alignmentWindowCount}
+              annualOptimizationHours={calendar.annualOptimizationHours}
+              totalGroups={calendar.totalGroups}
+              nextGroup={calendar.nextGroup}
+              prevGroup={calendar.prevGroup}
+              goToToday={calendar.goToToday}
+              theme={theme}
+              labels={t.calendar}
+            />
+          </div>
         </div>
 
         {/* Right Sidebar — Time Win */}
@@ -103,14 +253,11 @@ function VCodeDashboard() {
           style={{ borderColor: theme.border }}
         >
           <TimeWinPanel
-            reclaimedMinutes={timeWin.reclaimedMinutes}
-            dailyReclaim={timeWin.dailyReclaim}
-            weeklyReclaim={timeWin.weeklyReclaim}
-            weeklyHours={timeWin.weeklyHours}
-            explanation={timeWin.explanation}
+            timeWin={timeWin}
             altHour={clock.altHour}
             biorhythm={biorhythm}
             theme={theme}
+            pricingLabels={t.pricing}
           />
         </div>
       </div>
